@@ -48,72 +48,81 @@
 </head>
 <body>
     <header>
-        <h1>Personalized Medication Management Platform</h1>
-        <p>Simple Demo Website</p>
+        <h1>Medication Manager Demo</h1>
+        <p>Simple prototype of our proposed solution</p>
     </header>
 
     <div class="container">
-        <div class="team">
-            <strong>Team Members:</strong> Sylvester Brioch, Peyton May, Nolan Hagemann, Wanda Rae Emejuru
-        </div>
+        <h2>Add Your Medications</h2>
+        <p>Enter medications you are currently taking. This demo will simulate checking for basic interaction alerts.</p>
 
-        <h2>Audience</h2>
-        <p>
-            Our platform is designed for the elderly population (60+), a group heavily affected by
-            <strong>polypharmacy</strong>—the simultaneous use of multiple medications, which increases the
-            risk of harmful side effects and dangerous drug interactions. This connects directly to the
-            <em>Engineering Better Medicines</em> Grand Challenge, as older adults often respond differently to
-            medications due to physiological changes.
-        </p>
+        <input id="medInput" type="text" placeholder="Enter medication name" style="padding:10px; width:70%; font-size:16px;" />
+        <button onclick="addMed()" style="padding:10px 15px; font-size:16px;">Add</button>
 
-        <h2>Proposed Solution</h2>
-        <p>
-            We propose a personalized medication management system that integrates prescription data,
-            drug interaction research, and patient-specific health information. Key features may include:
-        </p>
-        <ul>
-            <li>Automated alerts for dangerous drug interactions or incorrect dosages.</li>
-            <li>Optimized dosage recommendations based on age and organ function.</li>
-            <li>Integration with electronic health records for smooth communication between providers.</li>
-            <li>A patient-friendly interface designed specifically for users 60+.</li>
-        </ul>
+        <h3>Current Medications:</h3>
+        <ul id="medList"></ul>
 
-        <h2>How This Helps</h2>
-        <p>
-            Patients can avoid harmful drug combinations and manage their medications confidently.
-            Healthcare providers benefit from a centralized system that verifies safety before prescribing.
-            The platform also contributes to better medicine development by highlighting how current drugs
-            interact inside the body and providing a data foundation for future research.
-        </p>
+        <h2>Interaction Alerts</h2>
+        <div id="alerts" style="background:#ffe8e8; padding:10px; border-left:4px solid #d9534f; display:none;"></div>
 
-        <h2>Realistic Data & Cost</h2>
-        <p>
-            Developing this platform requires researching existing medications and their interactions.
-            While new drug development ranges from <em>$161 million to $4.54 billion</em>, researching existing
-            medications for our database is closer to the preclinical range, estimated at around
-            <strong>$15 million</strong>. Funding would come from research grants and medical non-profits such as HHMI
-            and the Scripps Research Institute.
-        </p>
-
-        <h2>Solution Novelty</h2>
-        <p>
-            Although similar platforms exist, ours focuses on intuitive design and accessibility for older
-            adults. The platform also works directly with doctors and pharmacists, building upon existing
-            medical research rather than starting from scratch.
-        </p>
-
-        <h2>Works Cited</h2>
-        <ul>
-            <li>Howard Hughes Medical Institute (HHMI)</li>
-            <li>GreenField Chemical – Cost of Drug Development</li>
-            <li>PharmacoEconomics – Systematic Review on Drug Development Costs</li>
-            <li>Scripps Research Institute</li>
-            <li>JAMA Network Open – Drug Development and R&D Intensity</li>
-        </ul>
+        <h2>Dosage Optimization (Demo)</h2>
+        <p>This feature would recommend dosage adjustments based on age and organ function.</p>
+        <button onclick="showDosage()" style="padding:10px 15px; font-size:16px;">Show Example Recommendation</button>
+        <p id="dosageMsg" style="margin-top:10px; font-weight:bold;"></p>
     </div>
 
     <footer>
         <p>© 2025 Medication Management Platform Demo</p>
     </footer>
+
+    <script>
+        const interactions = {
+            "Aspirin": ["Warfarin"],
+            "Warfarin": ["Aspirin", "Ibuprofen"],
+            "Ibuprofen": ["Warfarin"]
+        };
+
+        let meds = [];
+
+        function addMed() {
+            const input = document.getElementById('medInput');
+            const med = input.value.trim();
+            if (!med) return;
+            meds.push(med);
+            input.value = '';
+            renderList();
+            checkInteractions();
+        }
+
+        function renderList() {
+            const list = document.getElementById('medList');
+            list.innerHTML = meds.map(m => `<li>${m}</li>`).join('');
+        }
+
+        function checkInteractions() {
+            let found = [];
+            for (let i = 0; i < meds.length; i++) {
+                for (let j = i+1; j < meds.length; j++) {
+                    const m1 = meds[i];
+                    const m2 = meds[j];
+                    if (interactions[m1] && interactions[m1].includes(m2)) {
+                        found.push(`${m1} may interact with ${m2}`);
+                    }
+                }
+            }
+
+            const alertBox = document.getElementById('alerts');
+            if (found.length > 0) {
+                alertBox.style.display = 'block';
+                alertBox.innerHTML = found.join('<br>');
+            } else {
+                alertBox.style.display = 'none';
+            }
+        }
+
+        function showDosage() {
+            document.getElementById('dosageMsg').textContent = "Example: Based on age 72, recommended dosage of Ibuprofen reduced from 400mg to 200mg.";
+        }
+    </script>
 </body>
 </html>
